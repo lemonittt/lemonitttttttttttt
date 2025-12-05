@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeDNS - Complete IP Analysis, DNS Leak Test & Security Check</title>
+    <meta name="description"
+        content="Comprehensive IP analysis tool with DNS leak detection, blacklist checking, browser fingerprinting, VPN/Proxy detection and location mapping.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-effects">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="particles" id="particles"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <span class="lemon">🍋</span>
+                </div>
+                <span class="logo-text">LeDNS</span>
+                <span class="logo-tagline">IP Intelligence</span>
+            </div>
+            <div class="header-badges">
+                <div class="header-badge">
+                    <span class="badge-dot"></span>
+                    <span>Live Analysis</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero IP Section -->
+        <section class="ip-hero" id="ip-hero">
+            <div class="hero-glow"></div>
+            <div class="ip-hero-content">
+                <span class="ip-label">
+                    <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" />
+                        <circle cx="12" cy="12" r="3" fill="currentColor" />
+                    </svg>
+                    Your IP Address
+                </span>
+                <h1 class="ip-address" id="ip-address">
+                    <span class="ip-loading">Detecting...</span>
+                </h1>
+                <div class="ip-meta" id="ip-meta">
+                    <span class="meta-item" id="meta-location">
+                        <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"
+                                stroke="currentColor" stroke-width="2" />
+                            <circle cx="12" cy="9" r="2.5" stroke="currentColor" stroke-width="2" />
+                        </svg>
+                        <span>Loading...</span>
+                    </span>
+                    <span class="meta-divider">•</span>
+                    <span class="meta-item" id="meta-isp">
+                        <svg viewBox="0 0 24 24" fill="none" width="18" height="18">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <span>Loading...</span>
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Score + Map Row -->
+        <div class="score-map-grid">
+            <!-- Cleanliness Score -->
+            <section class="cleanliness-card glass-card" id="cleanliness-card">
+                <div class="cleanliness-visual">
+                    <div class="score-ring" id="score-ring">
+                        <svg viewBox="0 0 140 140">
+                            <defs>
+                                <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fde047" />
+                                    <stop offset="50%" stop-color="#facc15" />
+                                    <stop offset="100%" stop-color="#eab308" />
+                                </linearGradient>
+                            </defs>
+                            <circle class="ring-bg" cx="70" cy="70" r="60" />
+                            <circle class="ring-progress" cx="70" cy="70" r="60" id="ring-progress" />
+                        </svg>
+                        <div class="score-value">
+                            <span class="score-number" id="score-number">--</span>
+                            <span class="score-label">Score</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="cleanliness-info">
+                    <div class="cleanliness-status" id="cleanliness-status">
+                        <span class="status-icon" id="status-icon">⏳</span>
+                        <span class="status-text" id="status-text">Analyzing...</span>
+                    </div>
+                    <p class="cleanliness-desc" id="cleanliness-desc">
+                        Analyzing your IP reputation across multiple databases...
+                    </p>
+                    <div class="score-breakdown" id="score-breakdown">
+                        <div class="breakdown-header">
+                            <span>📊 Score Breakdown</span>
+                            <span class="breakdown-total" id="breakdown-total">100 - 0 = 100</span>
+                        </div>
+                        <div class="breakdown-list" id="breakdown-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Map -->
+            <section class="map-card glass-card">
+                <div class="card-header">
+                    <div class="card-icon map-icon">🗺️</div>
+                    <h3 class="card-title">Location Map</h3>
+                </div>
+                <div id="map" class="map-container"></div>
+                <div class="map-coords" id="map-coords">
+                    <span>📍 Loading coordinates...</span>
+                </div>
+            </section>
+        </div>
+
+        <!-- Feature Cards Row 1 -->
+        <div class="feature-row">
+            <!-- DNS Leak Test -->
+            <section class="feature-card glass-card" id="dns-card">
+                <div class="feature-header">
+                    <div class="feature-icon dns-icon">🔐</div>
+                    <div>
+                        <h3 class="feature-title">DNS Leak Test</h3>
+                        <p class="feature-subtitle">Check your DNS resolver</p>
+                    </div>
+                </div>
+                <div class="dns-results" id="dns-results">
+                    <div class="dns-status checking">
+                        <div class="dns-spinner"></div>
+                        <span>Testing DNS...</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Canvas Fingerprint -->
+            <section class="feature-card glass-card" id="fingerprint-card">
+                <div class="feature-header">
+                    <div class="feature-icon fingerprint-icon">🔏</div>
+                    <div>
+                        <h3 class="feature-title">Browser Fingerprint</h3>
+                        <p class="feature-subtitle">Unique browser identifier</p>
+                    </div>
+                </div>
+                <div class="fingerprint-result" id="fingerprint-result">
+                    <div class="fingerprint-hash">Calculating...</div>
+                    <div class="fingerprint-details" id="fingerprint-details"></div>
+                </div>
+            </section>
+
+            <!-- Blacklist Check -->
+            <section class="feature-card glass-card" id="blacklist-card">
+                <div class="feature-header">
+                    <div class="feature-icon blacklist-icon">🛡️</div>
+                    <div>
+                        <h3 class="feature-title">Blacklist Check</h3>
+                        <p class="feature-subtitle">Major DNS blacklists</p>
+                    </div>
+                </div>
+                <div class="blacklist-results" id="blacklist-results">
+                    <div class="blacklist-status checking">
+                        <div class="dns-spinner"></div>
+                        <span>Checking blacklists...</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Feature Cards Row 2 - WebRTC & Timezone -->
+        <div class="feature-row feature-row-2">
+            <!-- WebRTC Leak Test -->
+            <section class="feature-card glass-card" id="webrtc-card">
+                <div class="feature-header">
+                    <div class="feature-icon webrtc-icon">🔓</div>
+                    <div>
+                        <h3 class="feature-title">WebRTC Leak Test</h3>
+                        <p class="feature-subtitle">Check if real IP is exposed</p>
+                    </div>
+                </div>
+                <div class="webrtc-results" id="webrtc-results">
+                    <div class="webrtc-status checking">
+                        <div class="dns-spinner"></div>
+                        <span>Testing WebRTC...</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Timezone Analysis -->
+            <section class="feature-card glass-card" id="timezone-card">
+                <div class="feature-header">
+                    <div class="feature-icon timezone-icon">🕐</div>
+                    <div>
+                        <h3 class="feature-title">Timezone Analysis</h3>
+                        <p class="feature-subtitle">VPN detection via timezone</p>
+                    </div>
+                </div>
+                <div class="timezone-results" id="timezone-results">
+                    <div class="timezone-status checking">
+                        <div class="dns-spinner"></div>
+                        <span>Analyzing timezones...</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Info Cards Grid -->
+        <div class="cards-grid">
+            <!-- Location Card -->
+            <div class="info-card glass-card">
+                <div class="card-header">
+                    <div class="card-icon location-icon">📍</div>
+                    <h3 class="card-title">Location</h3>
+                </div>
+                <div class="card-content">
+                    <div class="info-row"><span class="info-label">Country</span><span class="info-value"
+                            id="info-country">--</span></div>
+                    <div class="info-row"><span class="info-label">City</span><span class="info-value"
+                            id="info-city">--</span></div>
+                    <div class="info-row"><span class="info-label">Region</span><span class="info-value"
+                            id="info-region">--</span></div>
+                    <div class="info-row"><span class="info-label">Timezone</span><span class="info-value"
+                            id="info-timezone">--</span></div>
+                    <div class="info-row"><span class="info-label">Postal</span><span class="info-value"
+                            id="info-postal">--</span></div>
+                    <div class="info-row"><span class="info-label">Continent</span><span class="info-value"
+                            id="info-continent">--</span></div>
+                </div>
+            </div>
+
+            <!-- Network Card -->
+            <div class="info-card glass-card">
+                <div class="card-header">
+                    <div class="card-icon network-icon">🌐</div>
+                    <h3 class="card-title">Network</h3>
+                </div>
+                <div class="card-content">
+                    <div class="info-row"><span class="info-label">ISP</span><span class="info-value"
+                            id="info-isp">--</span></div>
+                    <div class="info-row"><span class="info-label">Organization</span><span class="info-value"
+                            id="info-org">--</span></div>
+                    <div class="info-row"><span class="info-label">ASN</span><span class="info-value"
+                            id="info-asn">--</span></div>
+                    <div class="info-row"><span class="info-label">Connection</span><span class="info-value"
+                            id="info-connection">--</span></div>
+                    <div class="info-row"><span class="info-label">Mobile</span><span class="info-value"
+                            id="info-mobile">--</span></div>
+                    <div class="info-row"><span class="info-label">Host</span><span class="info-value"
+                            id="info-host">--</span></div>
+                </div>
+            </div>
+
+            <!-- Security Card -->
+            <div class="info-card security-card glass-card">
+                <div class="card-header">
+                    <div class="card-icon security-icon">🔒</div>
+                    <h3 class="card-title">Security Analysis</h3>
+                </div>
+                <div class="card-content">
+                    <div class="security-grid">
+                        <div class="security-item" id="sec-vpn">
+                            <div class="security-indicator"></div><span class="security-label">VPN</span><span
+                                class="security-status">...</span>
+                        </div>
+                        <div class="security-item" id="sec-proxy">
+                            <div class="security-indicator"></div><span class="security-label">Proxy</span><span
+                                class="security-status">...</span>
+                        </div>
+                        <div class="security-item" id="sec-tor">
+                            <div class="security-indicator"></div><span class="security-label">Tor</span><span
+                                class="security-status">...</span>
+                        </div>
+                        <div class="security-item" id="sec-datacenter">
+                            <div class="security-indicator"></div><span class="security-label">Datacenter</span><span
+                                class="security-status">...</span>
+                        </div>
+                        <div class="security-item" id="sec-bot">
+                            <div class="security-indicator"></div><span class="security-label">Bot</span><span
+                                class="security-status">...</span>
+                        </div>
+                        <div class="security-item" id="sec-abuse">
+                            <div class="security-indicator"></div><span class="security-label">Abuse</span><span
+                                class="security-status">...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Browser Card -->
+            <div class="info-card glass-card">
+                <div class="card-header">
+                    <div class="card-icon browser-icon">💻</div>
+                    <h3 class="card-title">Browser & Device</h3>
+                </div>
+                <div class="card-content">
+                    <div class="info-row"><span class="info-label">Browser</span><span class="info-value"
+                            id="info-browser">--</span></div>
+                    <div class="info-row"><span class="info-label">OS</span><span class="info-value"
+                            id="info-os">--</span></div>
+                    <div class="info-row"><span class="info-label">Device</span><span class="info-value"
+                            id="info-device">--</span></div>
+                    <div class="info-row"><span class="info-label">Language</span><span class="info-value"
+                            id="info-language">--</span></div>
+                    <div class="info-row"><span class="info-label">Screen</span><span class="info-value"
+                            id="info-screen">--</span></div>
+                </div>
+            </div>
+
+            <!-- Connection Card -->
+            <div class="info-card glass-card">
+                <div class="card-header">
+                    <div class="card-icon connection-icon">⚡</div>
+                    <h3 class="card-title">Connection</h3>
+                </div>
+                <div class="card-content">
+                    <div class="info-row"><span class="info-label">Protocol</span><span class="info-value"
+                            id="info-protocol">--</span></div>
+                    <div class="info-row"><span class="info-label">TLS Version</span><span class="info-value"
+                            id="info-tls">--</span></div>
+                    <div class="info-row"><span class="info-label">Datacenter</span><span class="info-value"
+                            id="info-datacenter">--</span></div>
+                    <div class="info-row"><span class="info-label">Fraud Score</span><span
+                            class="info-value fraud-score" id="info-fraud">--</span></div>
+                </div>
+            </div>
+
+            <!-- User Agent Card -->
+            <div class="info-card raw-card glass-card">
+                <div class="card-header">
+                    <div class="card-icon raw-icon">📋</div>
+                    <h3 class="card-title">User Agent</h3>
+                </div>
+                <div class="card-content">
+                    <div class="user-agent-box" id="user-agent-box">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-logo">🍋 LeDNS</div>
+            <p>Powered by IPQualityScore, ProxyCheck.io & Cloudflare</p>
+            <p class="footer-note">Last updated: <span id="timestamp">--</span></p>
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
